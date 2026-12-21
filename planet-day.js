@@ -125,15 +125,21 @@ const dogFacing = dog.querySelector('.dog-facing');
 
 function measure() {
   const rect = scene.getBoundingClientRect();
+  const bounds = landscape.getBoundingClientRect();
+  // Use the target rail width (zero for the top navigation), not each frame
+  // of the sidebar transition. Narrow screens crop the SVG on both sides.
+  const rail = parseFloat(getComputedStyle(document.body).getPropertyValue('--sidebar-width'));
+  const nextLeft = clamp((rail + 24 - rect.left) / rect.width * 1000, 40, 700);
+  const nextRight = clamp((bounds.right - 24 - rect.left) / rect.width * 1000, nextLeft + 100, 960);
+  const nextScale = Math.min(1, 900 / rect.width);
+  if (landscape.dataset.ready && nextLeft === left && nextRight === right && nextScale === scale) return;
+
   const previousLeft = left, previousRight = right;
-  scale = Math.min(1, 900 / rect.width);
+  left = nextLeft;
+  right = nextRight;
+  scale = nextScale;
   figure.setAttribute('transform', `scale(${scale})`);
   dogSize.setAttribute('transform', `scale(${scale})`);
-  // Fit all important actors into the visible surface, including the cropped mobile SVG.
-  const sidebar = document.querySelector('.sidebar').getBoundingClientRect();
-  const rail = innerWidth <= 740 ? 56 : Math.max(224, sidebar.width);
-  left = clamp((rail + 24 - rect.left) / rect.width * 1000, 40, 700);
-  right = clamp((innerWidth - 24 - rect.left) / rect.width * 1000, left + 100, 960);
   plantCount = Math.round(clamp((right - left) * rect.width / 1000 / 11, 30, 96));
   stations = campLayout(left, right, scale);
   compileTimelines();
@@ -149,7 +155,9 @@ function measure() {
   paint(performance.now(), 0);
   landscape.dataset.ready = 'true';
 }
-new ResizeObserver(measure).observe(scene);
+const layoutObserver = new ResizeObserver(measure);
+layoutObserver.observe(landscape);
+layoutObserver.observe(document.querySelector('.sidebar'));
 
 function currentTime(now) {
   if (mode === 'live') return beijingSeconds();

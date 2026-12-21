@@ -18,7 +18,6 @@ themeToggle.addEventListener('click', () => {
 const navigationLinks = [...document.querySelectorAll('.navigation a')];
 const sections = [...document.querySelectorAll('main > section[id]')];
 const sidebarToggle = document.querySelector('.sidebar-toggle');
-const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
 const mobileLayout = window.matchMedia('(max-width: 740px)');
 const wechatDialog = document.querySelector('#wechat-dialog');
 const wechatTrigger = document.querySelector('.wechat-trigger');
@@ -39,44 +38,31 @@ wechatDialog.addEventListener('close', () => {
 });
 let scrollPending = false;
 
-function setSidebarCollapsed(collapsed, animate = true) {
-  document.body.classList.toggle('sidebar-motion', animate);
+function setSidebarCollapsed(collapsed) {
+  document.body.classList.add('sidebar-motion');
   document.body.classList.toggle('sidebar-collapsed', collapsed);
-  document.body.classList.toggle('drawer-open', mobileLayout.matches && !collapsed);
   sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
   const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
   sidebarToggle.setAttribute('aria-label', label);
   sidebarToggle.title = label;
-  sidebarBackdrop.hidden = collapsed || !mobileLayout.matches;
-  window.requestAnimationFrame(updateNavigation);
 }
 
 sidebarToggle.addEventListener('click', () => {
   setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
 });
-sidebarBackdrop.addEventListener('click', () => {
-  setSidebarCollapsed(true);
-  sidebarToggle.focus();
-});
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !wechatDialog.open && !document.body.classList.contains('sidebar-collapsed')) {
+  if (event.key === 'Escape' && !mobileLayout.matches && !wechatDialog.open && sidebarToggle.ariaExpanded === 'true') {
     setSidebarCollapsed(true);
     sidebarToggle.focus();
   }
 });
-document.querySelectorAll('.sidebar a').forEach(link => {
-  link.addEventListener('click', () => {
-    if (mobileLayout.matches) setSidebarCollapsed(true);
-  });
-});
-mobileLayout.addEventListener('change', () => setSidebarCollapsed(mobileLayout.matches, false));
 
 function updateNavigation() {
   let currentSection = sections[0];
   for (const section of sections) {
     if (section.getBoundingClientRect().top <= 65) currentSection = section;
   }
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+  if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
     currentSection = sections[sections.length - 1];
   }
   navigationLinks.forEach(link => {
@@ -94,8 +80,11 @@ window.addEventListener('scroll', () => {
     scrollPending = true;
   }
 }, { passive: true });
-window.addEventListener('resize', updateNavigation);
-setSidebarCollapsed(mobileLayout.matches, false);
+window.addEventListener('resize', () => {
+  document.body.classList.remove('sidebar-motion');
+  updateNavigation();
+});
+new ResizeObserver(updateNavigation).observe(document.querySelector('main'));
 
 // The landscape owns its clock, visibility and character choreography.
-import './planet-day.js?v=planet-day-5';
+import './planet-day.js?v=planet-day-6';
