@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p _site/imgs
           cp index.html style.css script.js favicon.svg .nojekyll _site/
-          cp planet-day.js planet-time.mjs planet-layout.mjs planet-motion.mjs _site/
+          cp planet-day.js planet-time.mjs planet-layout.mjs planet-motion.mjs planet-crew.mjs planet-scenes.mjs _site/
           cp imgs/xiuyu-wu-avatar.png imgs/wechat.jpeg _site/imgs/
       - name: Upload website
         uses: actions/upload-pages-artifact@v5

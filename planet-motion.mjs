@@ -53,11 +53,11 @@ export function actorStops(stations, scale) {
     antenna: stations.antenna + 20 * scale,
     bench: stations.bench + 32 * scale,
     irrigation: stations.irrigation + 23 * scale,
-    garden: stations.bed - 15 * scale,
-    welcome: stations.rocket - 55 * scale,
+    garden: stations.bed - 39 * scale,
+    welcome: stations.rocket - 108 * scale,
   };
 }
-function travelLeg(from, goal, speed, acceleration, previousDirection = 1) {
+export function travelLeg(from, goal, speed, acceleration, previousDirection = 1) {
   const distance = Math.abs(goal.x - from);
   const direction = Math.sign(goal.x - from) || previousDirection;
   const ramp = Math.min(speed / acceleration, Math.sqrt(distance / acceleration));
@@ -67,7 +67,7 @@ function travelLeg(from, goal, speed, acceleration, previousDirection = 1) {
   return {
     duration: travel + goal.wait,
     at(t) {
-      if (t >= travel) return { x: goal.x, velocity: 0, direction, action: goal.action, arrived: true, dwell: t - travel, routeIndex: goal.index };
+      if (t >= travel) return { x: goal.x, velocity: 0, direction, action: goal.action, arrived: true, dwell: t - travel, remaining: travel + goal.wait - t, routeIndex: goal.index };
       let moved, velocity;
       if (t < ramp) { moved = .5 * acceleration * t * t; velocity = acceleration * t; }
       else if (t < ramp + cruise) { moved = .5 * acceleration * ramp * ramp + peak * (t - ramp); velocity = peak; }

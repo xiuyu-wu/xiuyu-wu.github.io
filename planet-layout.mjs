@@ -3,19 +3,28 @@ import { clamp, groundY } from './planet-time.mjs';
 // Conservative outer rims of the four SVG craters, in the planet's viewBox.
 export const craters = [
   { x: 210, y: 239, rx: 27, ry: 26 },
-  { x: 650, y: 221, rx: 31, ry: 28 },
+  { x: 650, y: 235, rx: 31, ry: 28 },
   { x: 850, y: 300, rx: 40, ry: 38 },
   { x: 430, y: 275, rx: 16, ry: 16 },
 ];
+const rocks = [
+  { x: 105, y: 267, rx: 16, ry: 9 },
+  { x: 775, y: 235, rx: 13, ry: 7 },
+  { x: 540, y: 240, rx: 10, ry: 6 },
+];
+// Test the entire leaf/flower silhouette, including the tips above the root.
+function clearsArea({ x, y, rx, ry }, rootX, rootY, width, height) {
+  const nearestX = clamp(x, rootX - width, rootX + width);
+  const nearestY = clamp(y, rootY - height, rootY + 2);
+  return ((nearestX - x) / rx) ** 2 + ((nearestY - y) / ry) ** 2 > 1;
+}
 export function clearsCraters(x, y, width, height) {
-  // Test the entire leaf/flower silhouette, not just its root position.
-  return craters.every(crater => {
-    const nearestX = clamp(crater.x, x - width, x + width);
-    const nearestY = clamp(crater.y, y - height, y + 2);
-    return ((nearestX - crater.x) / crater.rx) ** 2 + ((nearestY - crater.y) / crater.ry) ** 2 > 1;
-  });
+  return craters.every(crater => clearsArea(crater, x, y, width, height));
 }
 export function plantLayout(left, right, scale, count) {
+  const { bed } = campLayout(left, right, scale);
+  const garden = { x: bed, y: groundY(bed) + 14 * scale, rx: 48 * scale, ry: 12 * scale };
+  const obstacles = [...rocks, garden];
   const plants = [];
   for (let i = 0; i < 2000 && plants.length < count; i++) {
     const u = (i * .61803398875 + .17) % 1;
@@ -29,9 +38,10 @@ export function plantLayout(left, right, scale, count) {
     // Leave winding bare gaps between loose patches instead of a uniform carpet.
     if (Math.sin(u * 17 + v * 5) + .55 * Math.cos(v * 13 - u * 4) > .85) continue;
     if (!clearsCraters(x, y, width + 2, height + 2)) continue;
-    if (plants.some(p => Math.hypot((p.x - x), (p.y - y) * 1.25) < 13 * scale)) continue;
+    if (!obstacles.every(area => clearsArea(area, x, y, width + 2, height + 2))) continue;
+    if (plants.some(p => Math.hypot(p.x - x, p.y - y) < p.width + width + 3 * scale)) continue;
     const distance = Math.hypot((u - .7) * 1.1, v * .3);
-    plants.push({ x, y, size, height, width, flower: i % 4 === 0, distance });
+    plants.push({ x, y, size, height, width, flower: i % 4 === 0, flip: i % 3 === 0, distance });
   }
   // Spread outward from the original garden, then fill the more distant patches.
   plants.sort((a, b) => a.distance - b.distance);

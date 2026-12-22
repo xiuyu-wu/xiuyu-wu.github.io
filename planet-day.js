@@ -1,14 +1,14 @@
-import { DAY, clamp, smooth, beijingSeconds, worldAt, tourTime, groundY, astronautRoutine, chapters } from './planet-time.mjs';
-import { plantLayout, campLayout } from './planet-layout.mjs';
-import { createActor, advanceActor, actorStops, compileActorTimeline } from './planet-motion.mjs';
+import { DAY, clamp, smooth, beijingSeconds, worldAt, tourTime, groundY } from './planet-time.mjs';
+import { plantLayout, campLayout } from './planet-layout.mjs?v=planet-surface-1';
+import { createCrew } from './planet-crew.mjs';
+import { createScenes } from './planet-scenes.mjs';
 
 const landscape = document.querySelector('.alien-landscape');
 const scene = document.querySelector('.planet-scene');
 const world = document.querySelector('.daily-world');
 const astronaut = document.querySelector('.astronaut-walker');
-const figure = document.querySelector('.astronaut-figure');
-const facing = document.querySelector('.astronaut-facing');
 const dog = document.querySelector('.space-dog');
+const drawCrew = createCrew(astronaut, dog);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const preview = document.querySelector('.planet-preview');
 const slider = document.querySelector('#planet-time');
@@ -19,98 +19,132 @@ const params = new URLSearchParams(location.search);
 preview.hidden = params.get('planetPreview') !== '1';
 let mode = 'live', selectedTime = 0, clockStart = performance.now(), visible = false;
 let frame = 0, lastFrame = 0, lastWorldKey = '', lastPhase = '', resetActor = true;
-let scale = 1, left = 230, right = 920, plantCount = 96;
-let human = null, companion = null, dogWasVisible = false;
+let scale = 1, left = 230, right = 920;
 let stations = campLayout(left, right, scale);
-let humanTimeline, dogTimeline;
+let scenes;
 let stillTime = null, stillPhase = '';
 
 // All artwork shares the existing moon/planet palette and rounded, fine outlines.
 world.innerHTML = `
   <g class="outpost" stroke-linecap="round" stroke-linejoin="round">
     <g data-prop="supplies" class="planet-prop">
-      <g data-step="0" data-from="-12 0 0"><rect x="-17" y="-14" width="23" height="14" rx="2"/><path d="M-6-14V0M-13-9h4"/></g>
-      <g data-step=".55" data-from="9 0 0"><rect x="4" y="-10" width="15" height="10" rx="2"/><path d="M11-10V0"/></g>
+      <g data-step="0">
+        <rect x="-17" y="-17" width="22" height="17" rx="3"/>
+        <path class="inset" d="M-16-10H4V-3Q4-1 2-1H-14Q-16-1-16-3Z"/>
+        <path d="M-17-11H5"/><rect x="-9" y="-13" width="6" height="4" rx="1" class="lilac"/>
+      </g>
+      <g data-step=".55" data-from="6 0 0">
+        <rect x="0" y="-12" width="17" height="12" rx="2.5" class="lilac"/>
+        <path d="M7-11h3v5l-1.5-1L7-6Z" class="inset"/>
+      </g>
     </g>
     <g data-prop="solar" class="planet-prop">
-      <g data-step="0" data-from="-6 0 0"><path d="M-18 0h36"/></g>
-      <g data-step=".16" data-from="10 11 90" data-pivot="0 -12"><path d="M0 0v-24"/></g>
-      <g data-step=".33" data-from="-7 19 -12"><path d="M-14-24h28M-7-24 0-16 7-24"/></g>
-      <g data-step=".49" data-from="2 25 -8"><path d="M-27-35h45l10 20h-45Z"/></g>
-      <g data-step=".64" data-from="5 30 -7"><path class="panel-fill" d="M-27-35h15l10 20h-15Z"/><path class="panel-grid" d="m-22-25 15 0"/></g>
-      <g data-step=".79" data-from="-6 28 5"><path class="panel-fill" d="M-12-35H3l10 20H-2Z"/><path class="panel-grid" d="M-7-25H8"/></g>
-      <g data-step=".94" data-from="-11 26 8"><path class="panel-fill" d="M3-35h15l10 20H13Z"/><path class="panel-grid" d="M8-25h15"/></g>
+      <g data-step="0"><path d="M-14 0l3-4h22l3 4Z" class="lilac"/></g>
+      <g data-step=".16" data-from="10 10 90" data-pivot="0 -12"><rect x="-2.5" y="-21" width="5" height="17" rx="1"/></g>
+      <g data-step=".33" data-from="22 9 0"><path d="M-12-20L0-11 12-20" fill="none"/><circle cy="-12" r="2.6" class="lilac"/></g>
+      <g data-step=".49" data-from="41 13 -6">
+        <rect transform="skewX(22)" x="-17" y="-38" width="55" height="23" rx="3"/>
+      </g>
+      <g data-step=".64"><path class="panel" d="M-28-35h15l7 17h-15Z"/></g>
+      <g data-step=".79"><path class="panel" d="M-11-35H4l7 17H-4Z"/></g>
+      <g data-step=".94">
+        <path class="panel" d="M6-35h15l7 17H13Z"/>
+        <path d="M-24-26.5h48" class="glint"/>
+      </g>
     </g>
     <g data-prop="antenna" class="planet-prop">
-      <g data-step="0" data-from="-4 0 0"><path d="M-8 0h16"/></g>
-      <g data-step=".24" data-from="7 15 90" data-pivot="0 -16"><path d="M0 0v-33"/></g>
-      <g data-step=".5" data-from="8 27 -18"><path class="dish-fill" d="M-14-40Q-12-19 7-25Z"/></g>
-      <g data-step=".73" data-from="-8 35 15"><path d="m-5-31 8-8"/><circle cx="4" cy="-40" r="2"/></g>
-      <g data-step=".94" data-from="8 13 0"><circle class="signal-dot" cx="0" cy="-16" r="1.6"/></g>
+      <g data-step="0"><path d="M-10 0l3-5H7l3 5Z" class="lilac"/></g>
+      <g data-step=".24" data-from="7 12 90" data-pivot="0 -16"><path d="M-3-5l1-22h4L3-5Z"/><circle cy="-26" r="3.5" class="lilac"/></g>
+      <g data-step=".5" data-from="-12 21 -18">
+        <path d="M-16-42C-19-28-4-18 10-26Z"/>
+        <path d="M-15-40Q-8-27 8-26Q-12-19-15-40" class="inset"/>
+      </g>
+      <g data-step=".73" data-from="-8 32 15"><path d="M-5-31l8-12"/><circle cx="3" cy="-43" r="3" class="panel"/></g>
+      <g data-step=".94"><circle class="signal-dot" cx="3" cy="-43" r="1.8"/></g>
     </g>
     <g data-prop="bench" class="planet-prop">
-      <g data-step="0" data-from="5 10 -90" data-pivot="-19 -10"><path d="M-19 0v-20"/></g>
-      <g data-step=".18" data-from="-5 10 90" data-pivot="19 -10"><path d="M19 0v-20"/></g>
-      <g data-step=".36" data-from="0 6 0"><path d="M-19-8h38"/></g>
-      <g data-step=".54" data-from="0 21 0"><rect x="-23" y="-25" width="46" height="5" rx="2"/></g>
-      <g data-step=".72" data-from="4 25 -10"><path d="M-10-26v-10h15v10"/><path class="panel-fill" d="M-8-34H3v6H-8Z"/></g>
-      <g data-step=".92" data-from="-9 26 0"><path d="M10-27h8m-4-3v6"/></g>
+      <g data-step="0"><path d="M-21 0v-20h5V0Z"/></g>
+      <g data-step=".18" data-from="-5 10 90" data-pivot="19 -10"><path d="M16 0v-20h5V0Z"/></g>
+      <g data-step=".36" data-from="0 12 0"><path d="M-16-17h32v5h-32Z" class="lilac"/></g>
+      <g data-step=".54" data-from="0 17 0"><rect x="-23" y="-23" width="46" height="6" rx="2"/></g>
+      <g data-step=".72" data-from="4 22 -10">
+        <rect x="-15" y="-38" width="20" height="15" rx="3"/>
+        <rect class="panel" x="-12" y="-35" width="14" height="9" rx="1.4"/>
+        <path class="glint" d="M-9-30h2l2-2 2 2h2"/>
+      </g>
+      <g data-step=".92" data-from="-9 22 0"><path d="M10-30h8v4q0 3-4 3t-4-3Zm8 1q5 1 0 4" class="lilac"/></g>
     </g>
     <g data-prop="bed" class="garden-bed">
-      <g data-step="0" data-from="0 0 0"><path d="M-48 9q-2-10 48-10"/></g>
-      <g data-step=".25" data-from="0 0 0"><path d="M0-1q50 0 50 10"/></g>
-      <g data-step=".5" data-from="0 0 0"><path d="M50 9q0 10-50 10t-48-10"/></g>
-      <g data-step=".73" data-from="0 0 0"><path d="M-35 6q34-8 70 0"/></g>
-      <g data-step=".92" data-from="0 0 0"><path d="M-33 12q33-6 66 0"/></g>
+      <g data-step="0"><path d="M-45 9Q-43 0 0 0"/></g>
+      <g data-step=".25"><path d="M0 0Q43 0 45 9"/></g>
+      <g data-step=".5"><path d="M45 9C45 22-45 22-45 9"/></g>
+      <g data-step=".73"><path d="M-36 9Q-27 4-8 4M9 4Q29 4 35 9"/></g>
+      <g data-step=".92"><path d="M-24 12q20 4 48 0"/></g>
     </g>
     <g data-prop="irrigation" class="planet-prop">
-      <g data-step="0" data-from="0 0 0"><path d="M-9 0H9"/></g>
-      <g data-step=".22" data-from="11 3 -80" data-pivot="0 -13"><rect x="-8" y="-26" width="16" height="26" rx="5"/></g>
-      <g data-step=".45" data-from="-8 20 0"><path d="M-8-20H8M-8-7H8M-4-29h8"/></g>
-      <g data-step=".68" data-from="-7 8 0"><path d="M8-10h10V0h13"/></g>
-      <g data-step=".91" data-from="-12 10 0"><circle cx="0" cy="-14" r="2"/></g>
+      <g data-step="0"><rect class="lilac" x="-10" y="-4" width="20" height="4" rx="2"/></g>
+      <g data-step=".22" data-from="24 5 -90" data-pivot="0 -14"><rect x="-9" y="-29" width="18" height="25" rx="6"/></g>
+      <g data-step=".45">
+        <rect class="lilac" x="-5" y="-32" width="10" height="3" rx="1"/>
+        <path d="M-8-12Q0-9 8-12v3Q8-5 4-5h-8q-4 0-4-4Z" class="inset"/>
+      </g>
+      <g data-step=".68" data-from="-7 0 0"><path d="M9-11h4q5 0 5 5t5 5h6" fill="none" stroke-width="2.5"/></g>
+      <g data-step=".91"><path class="panel" d="M0-24C-13-9 13-9 0-24Z"/></g>
     </g>
-    <g class="landing-beacon"><path d="M-13 0h26M-9 0v-3m18 3v-3"/><circle class="signal-dot" cx="-9" cy="-4" r="1.5"/><circle class="signal-dot" cx="9" cy="-4" r="1.5"/></g>
+    <g class="landing-beacon">
+      <path class="lilac" d="M-24-2H24L26 4L-24 0Z"/>
+      <path d="M-23-2v-4m46 4v-4"/><circle class="signal-dot" cx="-23" cy="-6" r="1.5"/><circle class="signal-dot" cx="23" cy="-6" r="1.5"/>
+    </g>
   </g>
   <g class="planet-garden"></g>
-  <g class="rocket-dust" fill="var(--flora-soft)"><ellipse cx="-15" cy="0" rx="14" ry="3"/><ellipse cx="15" cy="2" rx="19" ry="4"/></g>
-  <g class="rocket-position"><g class="little-rocket" stroke-linejoin="round" stroke-linecap="round">
-    <path class="rocket-flame" d="M-6-8Q0 17 6-8"/>
-    <path class="rocket-fin" d="M-10-24Q-22-19-21 0l12-7m19-17Q22-19 21 0L9-7"/>
-    <path class="rocket-shell" d="M-11-10V-42Q-10-62 0-70Q10-62 11-42v32Z"/>
-    <path class="rocket-cap" d="M-9-52Q-6-64 0-70Q6-64 9-52Z"/>
-    <circle class="rocket-window" cy="-43" r="6"/><g class="rocket-passenger" fill="#d9c7eb"><path d="M-3-43q-4-7-3-2l2 5h7l3-5q1-5-3 2Z"/><circle cy="-42" r="3"/></g><path class="window-glint" d="M-3-46q3-2 5 1"/>
-    <path class="rocket-door" d="M-5-12v-17q5-4 10 0v17Z"/>
-    <path class="rocket-ramp" d="M-5-12 14 0H5L-5-6Z"/>
-    <path class="rocket-band" d="M-11-11h22"/>
-  </g></g>`;
-
-dog.innerHTML = `<g class="dog-size"><ellipse cy="2" rx="20" ry="3" fill="#857398" opacity=".13"/><g class="dog-facing">
-  <g class="dog-body" stroke="#8e7ca9" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-    <path class="dog-tail" d="M-15-17q-11-2-11-9" fill="none" stroke="#b3a1cd" stroke-width="4"/>
-    <g class="dog-leg dog-leg-back"><path d="M-9-13v11h5M11-13v11h5" fill="none" stroke="#b4a3cb" stroke-width="4"/></g>
-    <rect x="-16" y="-24" width="31" height="16" rx="8" fill="#eee8f7"/>
-    <path d="M-6-24v16" stroke="#b3a0cf" stroke-width="3"/>
-    <g class="dog-leg dog-leg-front"><path d="M-12-12v11h5M8-12v11h5" fill="none" stroke="#eee8f7" stroke-width="4"/></g>
-    <g class="dog-head"><circle cx="14" cy="-29" r="15" fill="var(--helmet-glass)" stroke="#b8a6d6"/>
-      <path d="M5-33q0-8 9-7l6 7 6 2v6q-6 5-15 1Z" fill="#c5b2d9"/>
-      <path d="M9-38q-8 1-6 13 7 1 8-7" fill="#9b83b8"/>
-      <circle cx="18" cy="-32" r="1.2" fill="#55426e"/><path d="M24-30h3v3h-3Z" fill="#6d5787" stroke="none"/>
-      <path d="M10-40q8-4 14 3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.7"/>
-      <path class="dog-tool" d="M24-25h12m-1-3v6" stroke="#9078b3" stroke-width="2.5"/>
+  <use class="first-sprout" href="#planet-shoot"/>
+  <g class="rocket-dust" fill="var(--planet-rock)">
+    <ellipse cx="-15" rx="16" ry="3"/><ellipse cx="12" cy="1" rx="17" ry="3"/>
+  </g>
+  <g class="rocket-position">
+    <g class="little-rocket" stroke-linejoin="round" stroke-linecap="round">
+      <g class="rocket-flame" stroke="none">
+        <path d="M-7-6Q-9 4 0 16Q9 4 7-6Z" fill="var(--lilac)"/>
+        <path d="M-4-6Q-5 2 0 8Q5 2 4-6Z" fill="var(--pollen)"/>
+      </g>
+      <path class="rocket-fin" d="M-10-29Q-25-23-22-2L-9-12M10-29Q25-23 22-2L9-12"/>
+      <path d="M-8-13L-10-6Q0-4 10-6L8-13Z" class="lilac"/>
+      <path d="M-11-11C-18-41-12-63-2-74Q0-76 2-74C12-63 18-41 11-11Q0-8-11-11Z"/>
+      <path d="M4-65Q16-39 4-11L10-12Q19-47 4-65Z" class="inset"/>
+      <path d="M-10-58Q-8-66-2-74Q0-76 2-74Q8-66 10-58Q0-61-10-58Z" class="rocket-fin"/>
+      <path d="M-12-34Q0-31 12-34" fill="none" stroke-width="1.2"/>
+      <circle cy="-46" r="9.2" class="lilac"/>
+      <circle cy="-46" r="7" fill="url(#visor-indigo)" stroke-width="1.1"/>
+      <g class="rocket-passenger" fill="#fff3df" stroke="none">
+        <path d="M-4-45q-1-5 4-5t4 6q0 3-4 3t-4-4Z"/>
+        <path d="M-3-48q-4-2-2 4t2-4M3-48q4-2 2 4t-2-4" fill="#c38d76"/>
+        <circle cy="-44" r="1.1" fill="#514470"/>
+      </g>
+      <path d="M-4-48q.6-2 3-2.5" class="glint"/>
+      <path class="rocket-door" d="M-6-13v-10a6 6 0 0 1 12 0v10Z"/>
+      <path d="M-11-12q11 2 22 0" fill="none" stroke-width="2.5"/>
+      <path class="rocket-ramp" d="M-6-13H6L-9-1h-14Z"/>
+      <g class="hatch-pup" stroke="#574879" stroke-width="1">
+        <circle r="8.5" fill="#e7dff8"/>
+        <path d="M-6 0Q-5-6 1-5Q7-4 5 2Q3 6-3 4Q-7 3-6 0" fill="#fff3df"/>
+        <path d="M2-4Q7-5 6 2Q1 4 2-4" fill="#a86b63"/>
+        <circle cx="-2" cy="-1" r="1" fill="#514470"/><ellipse cx="-5" cy="1" rx="1.25" ry=".8" fill="#514470"/>
+        <path d="M-6-4Q-4-7 0-7" stroke="white" stroke-linecap="round" fill="none"/>
+      </g>
     </g>
-  </g></g></g>`;
+  </g>`;
 
-const propNodes = [...world.querySelectorAll('[data-prop]')];
+const propNodes = [...world.querySelectorAll('[data-prop]')].map(node => ({
+  node, parts: [...node.querySelectorAll('[data-step]')],
+}));
 const garden = world.querySelector('.planet-garden');
-// Plants are laid out across the visible terrain with whole-silhouette crater avoidance.
-const grassShape = '<path d="M0 0Q-9-4-8-12Q-1-10 0 0Q-2-16 3-18Q6-9 0 0Q5-12 10-10Q9-3 0 0Z"/>';
-const flowerShape = '<path d="M0 0Q-3-9 0-17M-1-6q-8-7-9-2 1 5 9 4M-1-9q6-6 8-3 0 5-8 5"/><g class="flower-head" transform="translate(0 -17)"><path d="M0-2C-8-11-10 0-3 2-8 10 3 11 3 4 12 8 12-3 5-3 6-11-3-12 0-2Z"/><circle r="2"/></g>';
+const sprout = world.querySelector('.first-sprout');
 let plants = [];
-function arrangePlants() {
+function arrangePlants(plantCount) {
   plants = plantLayout(left, right, scale, plantCount).map(plant => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    node.innerHTML = plant.flower ? flowerShape : grassShape;
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    const shape = plant.flower ? 'blossom' : plant.size < .9 ? 'tuft' : 'shoot';
+    node.setAttribute('href', `#planet-${shape}`);
     node.classList.add(plant.flower ? 'planet-flower' : 'planet-grass');
     return { ...plant, node };
   });
@@ -118,11 +152,9 @@ function arrangePlants() {
 }
 const rocket = world.querySelector('.rocket-position');
 const rocketBody = world.querySelector('.little-rocket');
+const hatchPup = world.querySelector('.hatch-pup');
 const dust = world.querySelector('.rocket-dust');
 const beacon = world.querySelector('.landing-beacon');
-const dogSize = dog.querySelector('.dog-size');
-const dogFacing = dog.querySelector('.dog-facing');
-
 function measure() {
   const rect = scene.getBoundingClientRect();
   const bounds = landscape.getBoundingClientRect();
@@ -134,23 +166,13 @@ function measure() {
   const nextScale = Math.min(1, 900 / rect.width);
   if (landscape.dataset.ready && nextLeft === left && nextRight === right && nextScale === scale) return;
 
-  const previousLeft = left, previousRight = right;
   left = nextLeft;
   right = nextRight;
   scale = nextScale;
-  figure.setAttribute('transform', `scale(${scale})`);
-  dogSize.setAttribute('transform', `scale(${scale})`);
-  plantCount = Math.round(clamp((right - left) * rect.width / 1000 / 11, 30, 96));
   stations = campLayout(left, right, scale);
-  compileTimelines();
-  for (const actor of [human, companion]) {
-    if (actor) {
-      actor.x = left + (actor.x - previousLeft) / (previousRight - previousLeft) * (right - left);
-      actor.velocity = 0;
-      actor.arrived = false;
-    }
-  }
-  arrangePlants();
+  scenes = createScenes(stations, scale);
+  resetActor = true;
+  arrangePlants(Math.round(clamp((right - left) * rect.width / 1000 / 21, 15, 58)));
   lastWorldKey = '';
   paint(performance.now(), 0);
   landscape.dataset.ready = 'true';
@@ -169,19 +191,17 @@ function clockText(seconds) {
 }
 function renderWorld(state) {
   world.style.opacity = state.reset;
-  dog.style.opacity = state.dog ? state.reset * smooth((state.seconds - 43214) / 3) : 0;
-  for (const node of propNodes) {
+  for (const { node, parts } of propNodes) {
     const name = node.dataset.prop;
     const x = stations[name];
-    node.setAttribute('transform', `translate(${x} ${groundY(x) + (name === 'bed' ? 7 : 0)}) scale(${scale})`);
+    node.setAttribute('transform', `translate(${x} ${groundY(x) + (name === 'bed' ? 5 * scale : 0)}) scale(${scale})`);
     const progress = state[name];
     node.style.visibility = progress > 0 ? 'visible' : 'hidden';
-    const parts = [...node.querySelectorAll('[data-step]')];
     parts.forEach((part, index) => {
       const step = Number(part.dataset.step);
       const installed = progress >= step;
-      // Only the next component is laid beside the structure; later pieces arrive in order.
-      const delivered = name === 'bed' ? installed : index === 0 || progress >= Number(parts[index - 1].dataset.step);
+      // Stage loose parts on the ground. Painted details appear only when installed.
+      const delivered = installed || (part.hasAttribute('data-from') && progress >= Number(parts[index - 1].dataset.step));
       part.style.visibility = progress > 0 && delivered ? 'visible' : 'hidden';
       const [dx, dy, angle] = (part.dataset.from || '0 0 0').split(' ').map(Number);
       part.style.transformOrigin = (part.dataset.pivot || '0 0').split(' ').map(n => `${n}px`).join(' ');
@@ -193,8 +213,11 @@ function renderWorld(state) {
   for (const plant of plants) {
     const growth = smooth((state.growth - plant.birth) / .23);
     plant.node.style.opacity = growth;
-    plant.node.setAttribute('transform', `translate(${plant.x} ${plant.y}) scale(${scale * plant.size * (.2 + growth * .8)})`);
+    const size = scale * plant.size * (.2 + growth * .8);
+    plant.node.setAttribute('transform', `translate(${plant.x} ${plant.y}) scale(${plant.flip ? -size : size} ${size})`);
   }
+  const growth = smooth((state.seconds - 64800) / 9);
+  sprout.setAttribute('transform', `translate(${stations.bed} ${groundY(stations.bed) + 14 * scale}) scale(${scale * growth})`);
   const rx = stations.rocket, ry = groundY(rx);
   beacon.setAttribute('transform', `translate(${rx} ${ry}) scale(${scale})`);
   beacon.style.opacity = state.seconds >= 41400 ? .65 : 0;
@@ -203,12 +226,15 @@ function renderWorld(state) {
   const descent = 1 - smooth(landing / .6);
   rocket.setAttribute('transform', `translate(${rx} ${ry - descent * 165}) scale(${scale})`);
   rocketBody.classList.toggle('landed', landing >= .6);
-  rocketBody.classList.toggle('door-open', landing >= .7);
+  rocketBody.classList.toggle('door-open', landing >= .625);
+  const peek = smooth((landing - .625) / .045) * (1 - smooth((landing - .7) / .02));
+  hatchPup.setAttribute('transform', `translate(${-6 * peek} -22) scale(${peek})`);
   dust.setAttribute('transform', `translate(${rx} ${ry + 1}) scale(${scale * (1 + clamp((landing - .45) * 5))})`);
   dust.style.opacity = landing > .4 && landing < .85 ? Math.sin((landing - .4) / .45 * Math.PI) * .28 : 0;
-  if (state.phase !== lastPhase) {
+  const descriptionKey = `${state.phase}:${state.dog}`;
+  if (descriptionKey !== lastPhase) {
     document.querySelector('#planet-description').textContent = `${state.title}. A small astronaut ${state.dog ? 'and a helmeted dog tend' : 'tends'} a violet planet. The landscape follows a daily cycle in Beijing time.`;
-    lastPhase = state.phase;
+    lastPhase = descriptionKey;
   }
   if (!preview.hidden) {
     clock.textContent = `${clockText(state.seconds)} · Beijing${mode === 'live' ? ' · live' : ' · preview'}`;
@@ -217,86 +243,30 @@ function renderWorld(state) {
   }
   landscape.dataset.phase = state.phase;
 }
-function humanRoute(phase) {
-  const stops = actorStops(stations, scale);
-  // End the day at camp, so the midnight cycle also has a continuous position.
-  const routine = phase === 'rest' ? [{ station: 'camp', action: 'sit' }] : astronautRoutine(phase);
-  return routine.map(({ station, action }) => ({
-    x: stops[station], action, wait: action === 'rest' || action === 'sit' ? 14 : 9,
-    travel: action === 'carry' ? 'carry-walk' : 'walk',
-  }));
-}
-function companionRoute(phase) {
-  const stops = actorStops(stations, scale);
-  if (phase === 'rest') return [{ x: stops.camp + 32 * scale, action: 'sit', wait: 18 }];
-  if (phase === 'arrival') return [{ x: stations.rocket - 27 * scale, action: 'sit', wait: 5 }];
-  return [
-    { x: stops.camp + 35 * scale, action: 'sit', wait: 7 },
-    { x: stops.garden + 24 * scale, action: 'sniff', wait: 6, travel: 'run' },
-    { x: stops.camp - 30 * scale, action: 'sniff', wait: 5, travel: 'run' },
-    { x: stations.bench + 28 * scale, action: 'sit', wait: 3 },
-    { x: stops.garden - 20 * scale, action: phase === 'plant' ? 'dig' : 'sniff', wait: 8, travel: 'carry' },
-  ];
-}
-function compileTimelines() {
-  const stops = actorStops(stations, scale);
-  humanTimeline = compileActorTimeline(chapters.map(([hour, , phase]) => ({ start: hour * 3600, phase })), humanRoute, createActor(stops.camp), () => 22 * scale, 40 * scale);
-  const dogChapters = chapters.filter(([hour]) => hour >= 12).map(([hour, , phase]) => ({ start: Math.max(43214, hour * 3600), phase }));
-  dogTimeline = compileActorTimeline(dogChapters, companionRoute, createActor(stations.rocket + 5 * scale), goal => (goal.travel === 'run' ? 43 : 32) * scale, 65 * scale);
-}
-function renderActors(state, dt) {
-  const route = humanRoute(state.phase);
-  // Live visits seek the same daily motion timeline on every refresh. A selected
-  // preview time starts at that exact pose, then lets activity proceed at 1x speed.
+function renderActors(state, dt, now) {
   let seconds = state.seconds;
   if (reduced.matches) {
     const phase = `${state.phase}:${state.dog}`;
-    if (stillTime === null || resetActor || stillPhase !== phase) { stillTime = seconds; stillPhase = phase; }
+    if (stillTime === null || resetActor || stillPhase !== phase) {
+      stillTime = state.phase === 'arrival' && state.dog ? 43218 : seconds;
+      stillPhase = phase;
+    }
     seconds = stillTime;
   }
-  if (!humanTimeline) compileTimelines();
-  let task;
-  if (mode !== 'tour') {
-    human = humanTimeline.at(seconds);
-    task = human;
-  } else {
-    // The 60-second overview still uses bounded real-time movement, never fast-forwarded legs.
-    if (resetActor || !human) human = { ...humanTimeline.at(state.seconds) };
-    task = reduced.matches ? human : advanceActor(human, route, state.phase, dt, 22 * scale, 40 * scale);
-  }
-  astronaut.style.transform = `translate(${human.x}px, ${groundY(human.x)}px)`;
-  facing.setAttribute('transform', `scale(${task.direction} 1)`);
-  astronaut.dataset.action = task.action;
-  astronaut.style.opacity = state.seconds > DAY - 2 ? .6 + .4 * state.reset : 1;
-
-  let dogTask;
-  if (mode !== 'tour') {
-    companion = dogTimeline.at(seconds) || createActor(stations.rocket + 5 * scale);
-    dogTask = companion.action ? companion : { action: 'sit', direction: -1 };
-  } else {
-    const arrival = state.phase === 'arrival';
-    const dogRoute = companionRoute(state.phase);
-    if (resetActor || !companion || (state.dog && !dogWasVisible)) {
-      companion = { ...(dogTimeline.at(state.seconds) || createActor(stations.rocket + 5 * scale)) };
-      companion.direction = arrival ? -1 : 1;
-    }
-    dogTask = { action: 'sit', direction: companion.direction };
-    if (state.dog && !reduced.matches) {
-      const goal = dogRoute[companion.routeIndex % dogRoute.length];
-      dogTask = advanceActor(companion, dogRoute, state.phase, dt, (goal.travel === 'run' ? 43 : 32) * scale, 65 * scale);
-    }
-  }
-  dogFacing.setAttribute('transform', `scale(${dogTask.direction} 1)`);
-  dog.setAttribute('transform', `translate(${companion.x} ${groundY(companion.x) + 1})`);
-  dog.dataset.action = dogTask.action;
-  dogWasVisible = state.dog;
+  const tour = mode === 'tour' && !reduced.matches;
+  const { human, dog: companion } = tour
+    ? scenes.overview(state.phase, seconds, dt, resetActor)
+    : scenes.at(seconds);
+  dog.style.opacity = companion ? state.reset * smooth((seconds - 43214) / .55) : 0;
+  drawCrew(human, companion, tour ? (now - clockStart) / 1000 : seconds, scale);
   resetActor = false;
 }
 function paint(now, dt) {
   const state = worldAt(currentTime(now));
-  const worldKey = `${Math.floor(state.seconds * (state.phase === 'arrival' || state.seconds > DAY - 2 ? 30 : 2))}:${scale}`;
+  const fine = state.phase === 'arrival' || state.seconds > DAY - 2 || (state.seconds >= 64800 && state.seconds < 64810);
+  const worldKey = `${fine}:${Math.floor(state.seconds * (fine ? 30 : 2))}:${scale}`;
   if (worldKey !== lastWorldKey) { renderWorld(state); lastWorldKey = worldKey; }
-  renderActors(state, dt);
+  renderActors(state, dt, now);
   if (mode === 'tour' && now - clockStart >= 60000) {
     mode = 'preview'; selectedTime = 0; clockStart = now;
     tourButton.textContent = 'Watch a day · 60s';
@@ -305,7 +275,7 @@ function paint(now, dt) {
 function tick(now) {
   frame = 0;
   if (!visible || document.hidden) return;
-  if (now - lastFrame >= 1000 / 30) {
+  if (now - lastFrame >= 1000 / 30 - .5) {
     paint(now, Math.min((now - lastFrame) / 1000, .1));
     lastFrame = now;
   }
@@ -334,11 +304,11 @@ function chooseTime(time, nextMode = 'preview') {
   paint(clockStart, 0);
 }
 slider.addEventListener('input', () => chooseTime(Number(slider.value)));
-preview.querySelectorAll('[data-time]').forEach(button => button.addEventListener('click', () => chooseTime(Number(button.dataset.time), button.textContent === 'Landing' ? 'event' : 'preview')));
+preview.querySelectorAll('[data-time]').forEach(button => button.addEventListener('click', () => chooseTime(Number(button.dataset.time))));
 tourButton.addEventListener('click', () => mode === 'tour' ? chooseTime(currentTime(performance.now())) : chooseTime(0, 'tour'));
 preview.querySelector('.planet-live').addEventListener('click', () => chooseTime(0, 'live'));
+measure();
 if (!preview.hidden && params.has('time')) {
   const time = Number(params.get('time'));
   if (Number.isFinite(time)) chooseTime(time * 3600);
 }
-measure();

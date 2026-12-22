@@ -12,8 +12,8 @@
       if (localStorage.getItem('homepage-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./style.css?v=responsive-nav-1">
-  <script type="module" src="./script.js?v=responsive-nav-1"></script>
+  <link rel="stylesheet" href="./style.css?v=planet-surface-1">
+  <script type="module" src="./script.js?v=planet-surface-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to main content</a>
@@ -187,102 +187,62 @@
     </div>
     <img src="./imgs/wechat.jpeg" alt="Xiuyu Wu’s WeChat QR code. Scan with WeChat to add me." width="888" height="1191" loading="lazy">
   </dialog>
-    <figure class="alien-landscape" data-visible="false" aria-label="A day on a small alien planet, following Beijing time">
+    <figure class="alien-landscape" id="planet" data-visible="false" aria-label="A day on a small alien planet, following Beijing time">
       <svg class="planet-scene" viewBox="0 0 1000 300" role="img" aria-label="A little world, one day at a time" aria-describedby="planet-description">
         <desc id="planet-description">A small astronaut with a round helmet walks across the curved surface of a pale violet planet, dotted with a few rocks and shallow craters.</desc>
         <defs>
           <clipPath id="planet-boundary"><ellipse cx="500" cy="1430" rx="1800" ry="1250"/></clipPath>
-          <!-- The same soft rim, shaded inner wall, and recessed floor as the moon. -->
-          <g id="planet-crater-shape" transform="translate(-77 -116)">
-            <path d="M65 112C67 109 71 108 75 107.5S82 108 86 110C89 112 91 115 89.5 118.5S84 124 79 124.5 70 123 67 120.5 63 115 65 112Z" fill="var(--planet-crater, #dbd3ec)"/>
-            <path d="M65 112C67 109 71 108 75 107.5S82 108 86 110C89 112 91 115 89.5 118.5C88 115 84 112 79 111.5S71 113 68.5 115.5 66.5 119 67 120.5C64 118 63.5 114.5 65 112Z" fill="var(--planet-wall, #b8a8ce)" opacity=".68"/>
-            <path d="M71 116C73 114 76 113 79 113.5S84 115 85.5 117.5 83 121.5 79 122 72 121 70.5 119.5 70 117 71 116Z" fill="var(--planet-floor, #e7dff3)"/>
-            <path d="M65.5 111C68 108 72 106.5 76 106.5M86 122C83 124 80 125 76 125" fill="none" stroke="var(--planet-highlight, #f7f5fb)" stroke-width=".65" stroke-linecap="round"/>
+          <linearGradient id="planet-surface" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="0" y2="300">
+            <stop stop-color="var(--planet-base)"/>
+            <stop offset="1" stop-color="var(--planet-dune)"/>
+          </linearGradient>
+          <g id="planet-crater-shape">
+            <ellipse cy="2" rx="25" ry="15" fill="var(--planet-crater)"/>
+            <ellipse rx="25" ry="15" fill="var(--planet-highlight)"/>
+            <ellipse rx="22" ry="12.5" fill="var(--planet-wall)"/>
+            <path d="M-20 5C-15-6 14-9 21-2C25 11-7 19-20 5Z" fill="var(--planet-floor)"/>
+            <path d="M-24-3Q-19-15 1-15M19 10l-5 3" fill="none" stroke="var(--planet-edge)" stroke-width="1.2" stroke-linecap="round"/>
           </g>
-        </defs>
-        <ellipse cx="500" cy="1430" rx="1800" ry="1250" fill="var(--planet-base, #f0edf8)" stroke="var(--planet-edge, #c6bbdf)" stroke-width="1.3"/>
-        <g clip-path="url(#planet-boundary)">
-          <path d="M53 259C88 235 124 244 151 260S201 283 216 300H45C33 285 36 270 53 259Z M694 274C723 256 753 261 780 276S834 289 850 310H685C675 296 680 282 694 274Z" fill="var(--planet-dune, #e8e2f2)" opacity=".55"/>
-          <g opacity=".78">
-            <use href="#planet-crater-shape" transform="translate(210 239) scale(1.7 2.25)"/>
-            <use href="#planet-crater-shape" transform="translate(650 221) scale(1.9 2.5)"/>
-            <use href="#planet-crater-shape" transform="translate(850 300) scale(2.5 3.4)"/>
-            <use href="#planet-crater-shape" transform="translate(430 275) scale(.8 1.1)"/>
+          <g id="planet-stone">
+            <ellipse cx="2" rx="12" ry="2.5" fill="var(--planet-crater)" opacity=".65"/>
+            <path d="M-9-1l3-6 6-3 6 2 4 7Q0 2-9-1Z" fill="var(--planet-rock)" stroke="var(--planet-rock-edge)" stroke-linejoin="round"/>
+            <path d="M-6-6l6-3 5 2-6 1.5-5 3Z" fill="var(--planet-highlight)"/>
           </g>
-          <g fill="var(--planet-rock, #d1c6e1)" stroke="var(--planet-rock-edge, #b6a7cb)" stroke-width=".8" stroke-linejoin="round">
-            <path d="M92 269Q95 258 101 258T114 270Q104 273 92 269Z"/>
-            <path d="M765 225Q768 217 773 217T783 226Q773 228 765 225Z"/>
-            <path d="M532 242Q534 236 539 236T545 242Q539 244 532 242Z"/>
+          <g id="planet-shoot">
+            <path d="M0 0Q-1-8 2-15" fill="none" stroke="var(--leaf)" stroke-width="1.8"/>
+            <path d="M0-4Q-10-4-10-13Q-2-13 0-4" fill="var(--leaf)"/>
+            <path d="M1-9Q0-19 11-19Q10-9 1-9" fill="var(--leaf-light)"/>
+            <path d="M1-9Q4-14 8-16Q6-11 1-9" fill="var(--leaf)"/>
           </g>
-          <g stroke="var(--planet-detail, #c8bcd9)" stroke-width="1" stroke-linecap="round"><path d="m305 209 9-2m4 1 4-1M577 219l7 1M906 248l9 2"/></g>
-        </g>
-        <g class="daily-world" aria-hidden="true"></g>
-        <g class="astronaut-walker" data-action="walk">
-          <g class="astronaut-figure">
-            <ellipse cx="0" cy="3" rx="16" ry="3" fill="#857398" opacity=".15"/>
-            <g class="astronaut-facing">
-              <g class="astronaut-body">
-                <g class="astronaut-upper-body">
-                  <rect x="-19" y="-42" width="11" height="24" rx="4" fill="#c9bcdf" stroke="#84719d" stroke-width="1.4"/>
-                  <path d="M-16-36v10" stroke="#a493be" stroke-width="2" stroke-linecap="round"/>
-                  <g class="astronaut-arm-back"><path d="M0-37q8 8 5 17" fill="none" stroke="#a497b9" stroke-width="5" stroke-linecap="round"/><circle cx="5" cy="-19" r="3" fill="#d6cce5" stroke="#84719d" stroke-width="1"/></g>
-                </g>
-                <g transform="translate(-2 -20)" class="astronaut-leg-position astronaut-leg-back">
-                  <g class="astronaut-thigh">
-                    <path d="M0 0 0 10" stroke="var(--suit-outline)" stroke-width="8" stroke-linecap="round"/>
-                    <path d="M0 0 0 10" stroke="var(--suit-fill)" stroke-width="5.5" stroke-linecap="round"/>
-                    <g transform="translate(0 10)">
-                      <g class="astronaut-shin">
-                        <path d="M0 0 0 9" stroke="var(--suit-outline)" stroke-width="7" stroke-linecap="round"/>
-                        <path d="M0 0 0 9" stroke="var(--suit-fill)" stroke-width="4.5" stroke-linecap="round"/>
-                        <circle r="2.5" fill="var(--suit-joint)"/>
-                        <g transform="translate(0 10)">
-                          <g class="astronaut-boot">
-                            <path d="M-3-4H2L4-2H8Q10-2 10 1H-3Z" fill="var(--suit-fill)" stroke="var(--suit-outline)" stroke-width="1.2" stroke-linejoin="round"/>
-                            <path d="M-2 1H9" stroke="var(--suit-outline)" stroke-width="1.8" stroke-linecap="round"/>
-                          </g>
-                        </g>
-                      </g>
-                    </g>
-                  </g>
-                </g>
-                <g class="astronaut-upper-body">
-                  <path d="M-8-43Q0-47 8-41L11-26Q11-20 5-19H-6Q-11-20-11-26Z" fill="#fcfbfe" stroke="#84719d" stroke-width="1.5"/>
-                  <path d="M-8-24Q0-21 9-24" fill="none" stroke="#b7a9ca" stroke-width="1.5"/>
-                  <rect x="3" y="-37" width="7" height="8" rx="2" fill="#e9e3f5" stroke="#b1a2cf" stroke-width=".8"/>
-                  <circle cx="6" cy="-33" r="1" fill="#7860b9"/>
-                </g>
-                <g transform="translate(1 -20)" class="astronaut-leg-position astronaut-leg-front">
-                  <g class="astronaut-thigh">
-                    <path d="M0 0 0 10" stroke="var(--suit-outline)" stroke-width="8" stroke-linecap="round"/>
-                    <path d="M0 0 0 10" stroke="var(--suit-fill)" stroke-width="5.5" stroke-linecap="round"/>
-                    <g transform="translate(0 10)">
-                      <g class="astronaut-shin">
-                        <path d="M0 0 0 9" stroke="var(--suit-outline)" stroke-width="7" stroke-linecap="round"/>
-                        <path d="M0 0 0 9" stroke="var(--suit-fill)" stroke-width="4.5" stroke-linecap="round"/>
-                        <circle r="2.5" fill="var(--suit-joint)"/>
-                        <g transform="translate(0 10)">
-                          <g class="astronaut-boot">
-                            <path d="M-3-4H2L4-2H8Q10-2 10 1H-3Z" fill="var(--suit-fill)" stroke="var(--suit-outline)" stroke-width="1.2" stroke-linejoin="round"/>
-                            <path d="M-2 1H9" stroke="var(--suit-outline)" stroke-width="1.8" stroke-linecap="round"/>
-                          </g>
-                        </g>
-                      </g>
-                    </g>
-                  </g>
-                </g>
-                <g class="astronaut-upper-body">
-                  <g class="astronaut-arm-front"><path d="M-3-37q-1 10 7 17" fill="none" stroke="#84719d" stroke-width="6.5" stroke-linecap="round"/><path d="M-3-37q-1 10 7 17" fill="none" stroke="#fcfbfe" stroke-width="4" stroke-linecap="round"/><circle cx="4" cy="-19" r="3" fill="#fcfbfe" stroke="#84719d" stroke-width="1"/><g class="astronaut-tool"><path d="M4-20v14m-3-1h6" fill="none" stroke="#9a88b7" stroke-width="2.5" stroke-linecap="round"/></g><g class="astronaut-can"><path d="M2-21h10v10H2zM12-17l8-5M2-19q-7 0-4 6" fill="#c4b5e1" stroke="#8873aa" stroke-width="1.3"/><path class="water-drops" d="m21-21 3 6m-1-8 4 6m-2-8 4 5" stroke="#aa95db" fill="none" stroke-width="1"/></g><g class="astronaut-parcel"><rect x="0" y="-27" width="15" height="13" rx="2" fill="#ddd4ed" stroke="#9582b3" stroke-width="1.1"/><path d="M7-27v13" stroke="#baa9d1"/></g></g>
-                  <circle cx="1" cy="-59" r="18" fill="#fcfbfe" stroke="#84719d" stroke-width="1.5"/>
-                  <path d="M0-72Q15-74 17-61T3-47Q-4-49-4-59T0-72Z" fill="#8775c3"/>
-                  <path d="M3-68q6-2 10 3" fill="none" stroke="#e5def7" stroke-width="2.5" stroke-linecap="round"/>
-                  <circle cx="-10" cy="-58" r="4" fill="#e9e3f5" stroke="#b1a2cf" stroke-width="1"/>
-                  <path d="M-8-45q9 5 18-1" fill="none" stroke="#c4b6dc" stroke-width="1.5"/>
-                </g>
-              </g>
+          <g id="planet-tuft">
+            <path d="M0 0Q-7-7-2-17Q3-14 0 0" fill="var(--leaf-light)"/>
+            <path d="M0 0Q-8 0-10-9Q-3-9 0 0Q1-12 10-13Q9-1 0 0" fill="var(--leaf)"/>
+          </g>
+          <g id="planet-blossom">
+            <path d="M0 0Q3-9 0-17" fill="none" stroke="var(--leaf)" stroke-width="1.8"/>
+            <path d="M1-2Q-8-2-9-10Q0-10 1-2" fill="var(--leaf)"/>
+            <path d="M1-5Q3-12 10-11Q8-5 1-5" fill="var(--leaf-light)"/>
+            <g transform="translate(0 -18)">
+              <path d="M-3-3C-3-9 3-9 3-3C9-5 10 2 4 2C8 8 1 10 0 5C-2 10-8 7-4 2C-10 2-9-5-3-3Z"
+                    fill="var(--petal)" stroke="var(--petal-edge)" stroke-width="1.1" stroke-linejoin="round"/>
+              <circle r="2.4" fill="var(--pollen)"/>
             </g>
           </g>
+        </defs>
+        <ellipse cx="500" cy="1430" rx="1800" ry="1250" fill="url(#planet-surface)" stroke="var(--planet-edge)" stroke-width="1.45"/>
+        <g clip-path="url(#planet-boundary)">
+          <ellipse cx="500" cy="1434" rx="1800" ry="1250" fill="none" stroke="var(--planet-highlight)" stroke-width="4" opacity=".72"/>
+          <path d="M0 259Q111 224 233 279T536 294Q716 235 822 266T1000 256V300H0Z" fill="var(--planet-crater)" opacity=".28"/>
+          <use href="#planet-crater-shape" transform="translate(210 239) rotate(-7)"/>
+          <use href="#planet-crater-shape" transform="translate(650 235) rotate(4) scale(1.16)"/>
+          <use href="#planet-crater-shape" transform="translate(850 300) rotate(9) scale(1.5)"/>
+          <use href="#planet-crater-shape" transform="translate(430 275) rotate(-3) scale(.55)"/>
+          <use href="#planet-stone" transform="translate(103 271) scale(1.06)"/>
+          <use href="#planet-stone" transform="translate(774 238) scale(.83)"/>
+          <use href="#planet-stone" transform="translate(539 243) scale(.64)"/>
         </g>
+        <g class="daily-world" aria-hidden="true"></g>
+        <g class="astronaut-walker" aria-hidden="true"></g>
         <g class="space-dog" aria-hidden="true"></g>
       </svg>
       <div class="planet-preview" hidden>
@@ -290,7 +250,15 @@
         <p class="planet-chapter"></p>
         <label for="planet-time">Time of day</label>
         <input id="planet-time" type="range" min="0" max="86399" step="1" value="0">
-        <div class="planet-presets"><button type="button" data-time="0">Midnight</button><button type="button" data-time="28800">Building</button><button type="button" data-time="43200">Landing</button><button type="button" data-time="57600">Together</button><button type="button" data-time="79200">Bloom</button></div>
+        <div class="planet-presets">
+          <button type="button" data-time="0">Midnight</button>
+          <button type="button" data-time="28800">Building</button>
+          <button type="button" data-time="43200">Landing</button>
+          <button type="button" data-time="57600">Together</button>
+          <button type="button" data-time="64800">Sprouts</button>
+          <button type="button" data-time="79200">Bloom</button>
+          <button type="button" data-time="85860">Rest</button>
+        </div>
         <div class="planet-playback"><button type="button" class="planet-tour">Watch a day · 60s</button><button type="button" class="planet-live">Use Beijing time</button></div>
       </div>
     </figure>

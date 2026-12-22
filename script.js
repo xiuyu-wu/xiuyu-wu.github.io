@@ -87,4 +87,4 @@ window.addEventListener('resize', () => {
 new ResizeObserver(updateNavigation).observe(document.querySelector('main'));
 
 // The landscape owns its clock, visibility and character choreography.
-import './planet-day.js?v=planet-day-6';
+import './planet-day.js?v=planet-surface-1';
