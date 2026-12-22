@@ -1,6 +1,5 @@
 // Local coordinates are in suit units. Each rig faces right with its feet at y = 0.
-// The arm and leg groups pivot at the proximal joint. The cuff and sole stay
-// independent of those pivots so a planted foot or a held tool can stay still.
+// Soles follow the terrain. Gloves turn with the forearm around the wrist.
 import { clamp, smooth, groundY } from './planet-time.mjs';
 
 const ink = '#574879';
@@ -31,8 +30,17 @@ function arm(side, fill) {
     <g class="forearm"><rect x="-4.1" y="-3.6" width="8.2" height="16" rx="4"/>
       <path d="M-3 2h6" stroke-width="1" stroke="#b7abd9"/>
       <rect x="-4.4" y="6.6" width="8.8" height="3.6" rx="1.2" fill="${violet}" stroke-width="1"/></g>
-    <g class="mitten"><path d="M-3.5-2Q-6 4.5-.7 5q3 .4 4.4-3l1.5-1q1-3-2.3-2.3Z"/>
-      <path d="M1.4 1.4q0-2 2.1-2.5" fill="none" stroke-width="1"/></g>
+    <g class="mitten" stroke-width="1.38">
+      <g class="open-hand">
+        <path d="M-3.3-1Q-4.4 1-3.65 4.8Q-3.1 7.4-.4 7.4Q2 7.35 2.9 4.1Q5.5 3.65 5.45 1.5C5.4-.2 4.2-.3 2.8.65L2.6-1Z"/>
+        <path d="M3.05 4.1L2.5 2.75M-1.6 6.9l-.05-1.5M.65 6.95l.22-1.45" stroke-width=".9" fill="none"/>
+      </g>
+      <g class="grip">
+        <path d="M-3.3-1Q-4.7 1-3.7 3.8Q-3.1 5.5-.2 5.5Q1.7 5.5 2.8 4.7Q4.4 3.6 3.7.6Q3-1.8 1-1.2Z"/>
+        <path d="M-1.8 5l.12-1.5M.4 5.3l.15-1.5" stroke-width=".88" fill="none"/>
+        <path d="M2.7-.8Q5 .7 3.2 3.1L2.4 3.6Q.45 4 1 2.1L1.35 1.2" stroke-width="1.18"/>
+      </g>
+    </g>
   </g>`;
 }
 // Faced forward at the midpoint of a turn. Keep the circular glass at its
@@ -202,14 +210,37 @@ export function bend(x, y, u, v, sign) {
   const normal = sign * Math.sqrt(Math.max(0, u * u - along * along));
   return [(x * along + y * normal) / d, (y * along - x * normal) / d];
 }
-function limb(group, parts, u, v, sign) {
+function limb(group, parts, u, v, sign, orient = (angle) => angle) {
   const [first, second, end] = parts.map((name) => group.querySelector('.' + name));
-  return (x, y, tx, ty, angle = 0) => {
+  return (x, y, tx, ty, pose) => {
     const [mx, my] = bend(tx - x, ty - y, u, v, sign);
+    const lowerAngle = -Math.atan2(tx - x - mx, ty - y - my) * degrees;
     place(first, x, y, -Math.atan2(mx, my) * degrees);
-    place(second, x + mx, y + my, -Math.atan2(tx - x - mx, ty - y - my) * degrees);
-    place(end, tx, ty, angle);
+    place(second, x + mx, y + my, lowerAngle);
+    place(end, tx, ty, orient(pose, lowerAngle));
   };
+}
+
+// Limit wrist flexion while the elbow moves into and out of a gesture.
+export function wristAngle({ action, weight, dwell }, forearm) {
+  const relaxed = forearm + 9;
+  let target;
+  if (action === 'wave') target = -163 + 18 * Math.sin(dwell * 5.5);
+  else if (action === 'pet') target = -96;
+  else if (action === 'grip') target = forearm + 6;
+  else return relaxed;
+  return forearm + clamp(mix(relaxed, target, weight) - forearm, -26, 26);
+}
+
+function makeArm(group) {
+  const open = group.querySelector('.open-hand');
+  const grip = group.querySelector('.grip');
+  return limb(group, ['sleeve', 'forearm', 'mitten'], 11, 11, -1, (pose, forearm) => {
+    const closed = pose.action === 'grip' && pose.weight >= 0.5;
+    show(open, !closed);
+    show(grip, closed);
+    return wristAngle(pose, forearm);
+  });
 }
 
 // A supporting foot travels backwards relative to the body by the distance
@@ -254,9 +285,7 @@ function makeAstronaut(root) {
   const legs = ['near', 'far'].map((side) =>
     limb(root.querySelector('.suit-leg-' + side), ['thigh', 'shin', 'boot'], 10.5, 11, 1),
   );
-  const arms = ['near', 'far'].map((side) =>
-    limb(root.querySelector('.suit-arm-' + side), ['sleeve', 'forearm', 'mitten'], 11, 11, -1),
-  );
+  const arms = ['near', 'far'].map((side) => makeArm(root.querySelector('.suit-arm-' + side)));
   const drops = [...n.droplets.children];
 
   return (a, time, scale) => {
@@ -308,26 +337,25 @@ function makeAstronaut(root) {
       y = sy + 19 - 4 * Math.abs(swing);
     let backX = 7 - 10 * swing,
       backY = hip + 3 - 3 * Math.abs(swing);
-    let palm = 0;
-    const target = (tx, ty, b, angle = 0) => {
+    const target = (tx, ty, b) => {
       x = mix(x, tx, b);
       y = mix(y, ty, b);
-      palm = angle * b;
     };
     if (wave) {
       const sway = Math.sin(t * 5.5);
-      target(24 + 2.5 * sway, sy - 9 + 3 * sway, wave, -163 + 18 * sway);
+      target(24 + 2.5 * sway, sy - 9 + 3 * sway, wave);
     } else if (work) {
       const build = action === 'build';
       const tipX = 21 + 2 * hit;
       const angle = mix(-43, -7, hit);
       const [ox, oy] = rotatePoint(0, 17, angle);
-      target(tipX - ox, (build ? -15 : floor(tipX)) - oy - 10 * (1 - hit), w, -46);
+      target(tipX - ox, (build ? -15 : floor(tipX)) - oy - 10 * (1 - hit), w);
       place(n.drill, x, y, angle);
     } else if (reach) {
-      target(27, sy - 8 + 1.25 * Math.sin(t * 5), reach, -92);
+      // The seated pup stands 57 units ahead, with its helmet 14 units closer.
+      target(24, floor(43) - 40.5 + 1.25 * Math.sin(t * 5), reach);
     } else if (pour) {
-      target(16, hip - 5, pour, -50);
+      target(16, hip - 5, pour);
       const angle = 43 + 4 * Math.sin(t * 3);
       place(n.can, x, y, angle);
       const [spoutX, spoutY] = rotatePoint(26, -2, angle);
@@ -338,12 +366,12 @@ function makeAstronaut(root) {
         drop.setAttribute('opacity', round(Math.sin(p * Math.PI) * w));
       });
     } else if (carry) {
-      target(14, hip - 7, w, -50);
+      target(14, hip - 7, w);
       backX = mix(backX, 22, w);
       backY = mix(backY, hip - 6, w);
       place(n.parcel, x + 4, y - 2, lean * 0.55);
     } else if (sit) {
-      target(-14, -5, sit, 15);
+      target(-14, floor(-14) - 7.4, sit);
       backX = 11;
       backY = -8;
     } else if (watch) target(10, hip + 1, watch);
@@ -353,8 +381,9 @@ function makeAstronaut(root) {
     show(n.parcel, carry);
     for (const item of [n.drill, n.can, n.parcel])
       if (item.style.display !== 'none') item.setAttribute('opacity', round(w));
-    arms[0](sx, sy, x, y, palm);
-    arms[1](...point(6, -15), backX, backY, -8);
+    const grip = { action: 'grip', weight: w };
+    arms[0](sx, sy, x, y, work || carry || pour ? grip : a);
+    arms[1](...point(6, -15), backX, backY, carry ? grip : { action: 'rest' });
   };
 }
 

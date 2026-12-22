@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stride, bend } from '../planet-crew.mjs';
+import { stride, bend, wristAngle } from '../planet-crew.mjs';
 import { createScenes } from '../planet-scenes.mjs';
 import { campLayout } from '../planet-layout.mjs';
 import { tourTime, worldAt } from '../planet-time.mjs';
@@ -40,6 +40,28 @@ test('elbows and knees bend on opposite sides and still reach the same target', 
     assert(Math.abs(Math.hypot(x, 15 - y) - 11) < 1e-8);
     assert(bend(0, 0, 10, 10, sign).every(Number.isFinite));
   }
+});
+
+test('gloves follow the forearm through a swing and stay aligned when gripping a tool', () => {
+  for (const angle of [-110, -55, -30, 0, 20]) {
+    const relaxed = wristAngle({ action: 'walk' }, angle);
+    assert.equal(relaxed, angle + 9);
+    assert.equal(wristAngle({ action: 'grip', weight: 0 }, angle), relaxed);
+    assert.equal(wristAngle({ action: 'grip', weight: 1 }, angle), angle + 6);
+  }
+});
+
+test('waving and petting ease from a relaxed wrist without bending it past the cuff', () => {
+  for (const action of ['wave', 'pet']) {
+    const pose = (weight, angle) => wristAngle({ action, weight, dwell: 0 }, angle);
+    assert.equal(pose(0, -55), -46);
+    for (let i = 0; i <= 100; i++) {
+      const angle = -55 - i * 0.9;
+      assert(Math.abs(pose(i / 100, angle) - angle) <= 26.001);
+    }
+  }
+  assert.equal(wristAngle({ action: 'pet', weight: 1 }, -110), -96);
+  assert.equal(wristAngle({ action: 'wave', weight: 1, dwell: 0 }, -140), -163);
 });
 
 test('a fresh page restores the pose, including turns, progress within a step and work phase', () => {

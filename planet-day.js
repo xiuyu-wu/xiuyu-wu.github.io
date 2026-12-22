@@ -1,6 +1,6 @@
 import { DAY, clamp, smooth, beijingSeconds, worldAt, tourTime, groundY } from './planet-time.mjs';
 import { plantLayout, campLayout } from './planet-layout.mjs?v=planet-surface-1';
-import { createCrew } from './planet-crew.mjs';
+import { createCrew } from './planet-crew.mjs?v=planet-gloves-1';
 import { createScenes } from './planet-scenes.mjs';
 
 const landscape = document.querySelector('.alien-landscape');
