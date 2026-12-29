@@ -1,0 +1,67 @@
+{
+  "name": "Xiuyu Wu",
+  "chineseName": "吴修宇",
+  "position": "Ph.D. Student",
+  "affiliation": "phd",
+  "portrait": "xiuyu-wu-avatar.png",
+  "wechat": "wechat.jpeg",
+  "email": "xiuyuwu.ai@gmail.com",
+  "scholar": "https://scholar.google.com/citations?user=iRmKGlEAAAAJ&hl=zh-CN",
+  "github": "https://github.com/Nu1sance?tab=repositories",
+
+  "description": "{name} is a Ph.D. student in Computer Technology at {affiliation}, researching {interests}.",
+  "bio": "I am a Ph.D. student in Computer Technology at {affiliation}, advised by {advisors}. Previously, I received my master's degree from {masters} and my bachelor's degree from {bachelors}.",
+  "research": "My research interests include {interests}. My current focus is on generative modeling for downstream tasks.",
+  "interests": [
+    { "label": "visual generative models", "view": "generate" },
+    { "label": "remote sensing image analysis", "view": "spectral" },
+    { "label": "object detection", "view": "detect" }
+  ],
+
+  "education": [
+    {
+      "id": "phd",
+      "dates": "2026 – Present",
+      "school": "Nankai University",
+      "degree": "Ph.D. in Computer Technology",
+      "advisors": [
+        { "name": "Ming-Ming Cheng", "url": "https://mmcheng.net/cmm/" },
+        { "name": "Yimian Dai", "url": "https://grokcv.ai/author/yimian-dai/" }
+      ]
+    },
+    {
+      "id": "masters",
+      "dates": "2023 – 2026",
+      "school": "Xidian University",
+      "degree": "Master's degree",
+      "advisors": [
+        { "name": "Xiubin Zhu", "url": "https://orcid.org/0000-0002-7947-8749" }
+      ]
+    },
+    {
+      "id": "bachelors",
+      "dates": "2018 – 2022",
+      "school": "Civil Aviation University of China",
+      "degree": "Bachelor's degree"
+    }
+  ],
+
+  "toysIntro": "Small tools I build for research and everyday life.",
+  "toys": [
+    {
+      "name": "Daily Paper",
+      "url": "https://daily-paper-mu.vercel.app/",
+      "description": "A daily arXiv research briefing powered by LLMs, with papers tailored to your interests, in-depth analysis, and collections for saved reads."
+    },
+    {
+      "name": "DailyDisk",
+      "url": "https://github.com/Nu1sance/DailyDisk",
+      "description": "A macOS utility that tracks daily disk usage changes, showing which files and folders grew and where space was freed."
+    },
+    {
+      "name": "Eyes Caller",
+      "url": "https://github.com/Nu1sance/Eyes-Caller",
+      "description": "A gentle macOS break reminder built around the 20–20–20 rule, with a quiet garden scene that invites you to look away from the screen."
+    }
+  ]
+}

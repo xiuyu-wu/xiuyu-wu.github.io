@@ -1,0 +1,97 @@
+/* At rest the switch reads as part of the copyright line. The arrow and
+   the destination artwork share a cell, so revealing it never moves text. */
+footer {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+}
+footer .edition-link {
+  --ease: cubic-bezier(.22, .68, .22, 1);
+  display: inline-grid;
+  grid-template-columns: auto 2.45em;
+  column-gap: .26em;
+  align-items: center;
+  justify-self: start;
+  margin-inline-start: 1em;
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: 2px;
+  transition: color .32s ease;
+}
+footer .edition-link::before {
+  content: "·";
+  color: var(--muted);
+  position: absolute;
+  inset-inline-start: -.67em;
+}
+footer .to-spectrum {
+  --destination: #0c0d11;
+  --rule: linear-gradient(90deg, #62eaff, #2934ff 19%, #110e25 36%, #090810 55%, #fa321b 77%, #ffdb27);
+}
+footer .to-planet {
+  --destination: #4030c4;
+  --orbit: #6a55bc;
+  --rule: linear-gradient(currentColor 0 0);
+}
+[data-theme=dark] .to-spectrum {
+  --destination: #f7f7fa;
+  --rule: linear-gradient(90deg, #62eaff, #5568ff 21%, #a1aaba 47%, #ff4931 77%, #ffdb27);
+}
+[data-theme=dark] .to-planet { --destination: #b1a1ff; --orbit: #bcadef; }
+footer .edition-link span {
+  background: var(--rule) left bottom / 0 1px no-repeat;
+  transition: background-size .4s var(--ease);
+}
+footer .edition-arrow, footer .edition-icon {
+  grid-area: 1 / 2;
+  pointer-events: none;
+  fill: none;
+}
+footer .edition-arrow {
+  width: .83em;
+  height: .83em;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity .18s, transform .3s var(--ease);
+}
+footer .edition-icon {
+  width: 100%;
+  height: auto;
+  stroke: none;
+  opacity: 0;
+  transform: scale(.45) rotate(-15deg);
+  transform-origin: 16% 65%;
+  transition: opacity .22s, transform .46s var(--ease);
+}
+footer .edition-link:is(:hover, :focus-visible, :active) { color: var(--destination); }
+.edition-link:is(:hover, :focus-visible, :active) span { background-size: 100% 1px; }
+.edition-link:is(:hover, :focus-visible, :active) .edition-arrow { opacity: 0; transform: translate(3px,-3px); }
+.edition-link:is(:hover, :focus-visible, :active) .edition-icon { opacity: 1; transform: none; }
+footer .back-top {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5em;
+  min-height: 44px;
+  min-width: 44px;
+  white-space: nowrap;
+}
+@media (max-width: 740px) {
+  footer .copyright span { display: none; }
+}
+@media (max-width: 370px) {
+  footer.wrap .back-top span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer .edition-link, footer .edition-link * { transition: none; }
+}
+@media print {
+  footer .edition-link, footer .back-top { display: none; }
+}

@@ -18,16 +18,12 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
-      - name: Check planet behavior
+      - name: Check both editions
         run: node --test tests/*.test.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Prepare static website
-        run: |
-          mkdir -p _site/imgs
-          cp index.html style.css script.js favicon.svg .nojekyll _site/
-          cp planet-day.js planet-time.mjs planet-layout.mjs planet-motion.mjs planet-crew.mjs planet-scenes.mjs _site/
-          cp imgs/xiuyu-wu-avatar.png imgs/wechat.jpeg _site/imgs/
+      - name: Render Planet and Spectrum from the shared profile
+        run: node build.mjs
       - name: Upload website
         uses: actions/upload-pages-artifact@v5
         with:

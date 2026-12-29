@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 75 32" fill="#101114">
+  <title>XY</title>
+  <style>@media (prefers-color-scheme:dark) { path { fill: #f7f8fa; } }</style>
+  <path d="M0 0h10l6 10 6.8-10h9.8L21 15.8 31.8 32H21.5l-6-10.3L8.5 32H-1l11.6-16.2ZM33.4 0h10.2l6.2 12.3L57 0h10.4L53.8 20v12h-9V20Z" transform="translate(7) skewX(-11)"/>
+</svg>

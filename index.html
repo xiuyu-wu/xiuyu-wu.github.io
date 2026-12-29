@@ -4,22 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#4030c4">
-  <meta name="description" content="Xiuyu Wu is a Ph.D. student in Computer Technology at Nankai University, researching visual generative models, remote sensing image analysis, and object detection.">
-  <title>Xiuyu Wu | Academic Homepage</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="./">
+  <title>{{name}} | Academic Homepage</title>
   <link rel="icon" href="./favicon.svg?v=xy-1" type="image/svg+xml">
   <script>
     try {
       if (localStorage.getItem('homepage-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./style.css?v=planet-surface-1">
-  <script type="module" src="./script.js?v=planet-gloves-1"></script>
+  <link rel="stylesheet" href="./style.css?v={{styleVersion}}">
+  <link rel="stylesheet" href="./editions.css?v={{editionsVersion}}">
+  <script type="module" src="./script.js?v={{scriptVersion}}"></script>
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to main content</a>
   <header class="sidebar">
     <div class="sidebar-top">
-      <a class="sidebar-identity" href="#about">Xiuyu Wu<span>Academic homepage</span></a>
+      <a class="sidebar-identity" href="#about">{{name}}<span>Academic homepage</span></a>
       <button class="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-navigation" title="Collapse sidebar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="toggle-chevron" d="m16 9-3 3 3 3"/></svg>
       </button>
@@ -78,21 +80,21 @@
     <!-- <p class="sample-notice">Academic homepage preview<span>Some sections below still contain sample content.</span></p> -->
     <section class="profile" id="about" aria-labelledby="name">
       <div class="profile-text">
-        <h1 id="name">Xiuyu Wu<span lang="zh-CN">吴修宇</span></h1>
-        <p class="affiliation">Ph.D. Student <span class="institution">Nankai University</span></p>
+        <h1 id="name">{{name}}<span lang="zh-CN">{{chineseName}}</span></h1>
+        <p class="affiliation">{{position}} <span class="institution">{{affiliation}}</span></p>
         <div class="biography">
-          <p>I am a Ph.D. student in Computer Technology at Nankai University, advised by <a href="https://mmcheng.net/cmm/" target="_blank" rel="noopener noreferrer">Ming-Ming Cheng</a> and <a href="https://grokcv.ai/author/yimian-dai/" target="_blank" rel="noopener noreferrer">Yimian Dai</a>. Previously, I received my master's degree from Xidian University and my bachelor's degree from Civil Aviation University of China.</p>
-          <p>My research interests include <strong>visual generative models</strong>, <strong>remote sensing image analysis</strong>, and <strong>object detection</strong>. My current focus is on generative modeling for downstream tasks.</p>
+          <p>{{bio}}</p>
+          <p>{{research}}</p>
         </div>
         <div class="profile-links" aria-label="Contact and research profiles">
-          <div class="profile-email"><a href="mailto:xiuyuwu.ai@gmail.com">Email</a> <span class="email-address">xiuyuwu [dot] ai [at] gmail [dot] com</span></div>
-          <a href="https://scholar.google.com/citations?user=iRmKGlEAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener noreferrer">Google Scholar</a>
-          <a href="https://github.com/Nu1sance?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <div class="profile-email"><a href="mailto:{{email}}">Email</a> <span class="email-address">{{maskedEmail}}</span></div>
+          <a href="{{scholar}}" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+          <a href="{{github}}" target="_blank" rel="noopener noreferrer">GitHub</a>
           <button class="wechat-trigger" type="button" aria-haspopup="dialog" aria-controls="wechat-dialog">WeChat</button>
         </div>
       </div>
       <figure class="portrait">
-        <img class="portrait-image" src="./imgs/xiuyu-wu-avatar.png" alt="Illustrated portrait of Xiuyu Wu" width="1254" height="1254" fetchpriority="high">
+        <img class="portrait-image" src="./imgs/{{portrait}}" alt="Illustrated portrait of {{name}}" width="1254" height="1254" fetchpriority="high">
       </figure>
     </section>
 
@@ -117,9 +119,7 @@
 
     <section class="content-section" id="education" aria-labelledby="education-title">
       <h2 id="education-title">Education</h2>
-      <div class="timeline-entry"><span class="date">2026 – Present</span><div><h3>Nankai University</h3><p>Ph.D. in Computer Technology</p><p class="secondary">Advisors: <a href="https://mmcheng.net/cmm/" target="_blank" rel="noopener noreferrer">Ming-Ming Cheng</a> and <a href="https://grokcv.ai/author/yimian-dai/" target="_blank" rel="noopener noreferrer">Yimian Dai</a></p></div></div>
-      <div class="timeline-entry"><span class="date">2023 – 2026</span><div><h3>Xidian University</h3><p>Master's degree</p><p class="secondary">Advisor: <a href="https://orcid.org/0000-0002-7947-8749" target="_blank" rel="noopener noreferrer">Xiubin Zhu</a></p></div></div>
-      <div class="timeline-entry"><span class="date">2018 – 2022</span><div><h3>Civil Aviation University of China</h3><p>Bachelor's degree</p></div></div>
+      {{education}}
     </section>
 
     <!-- Temporarily hidden; retained for future updates.
@@ -163,20 +163,9 @@
     -->
     <section class="content-section" id="toys" aria-labelledby="toys-title">
       <h2 id="toys-title">Toys</h2>
-      <p class="section-note">Small tools I build for research and everyday life.</p>
+      <p class="section-note">{{toysIntro}}</p>
       <ul class="toy-list">
-        <li>
-          <h3><a href="https://daily-paper-mu.vercel.app/" target="_blank" rel="noopener noreferrer">Daily Paper</a></h3>
-          <p>A daily arXiv research briefing powered by LLMs, with papers tailored to your interests, in-depth analysis, and collections for saved reads.</p>
-        </li>
-        <li>
-          <h3><a href="https://github.com/Nu1sance/DailyDisk" target="_blank" rel="noopener noreferrer">DailyDisk</a></h3>
-          <p>A macOS utility that tracks daily disk usage changes, showing which files and folders grew and where space was freed.</p>
-        </li>
-        <li>
-          <h3><a href="https://github.com/Nu1sance/Eyes-Caller" target="_blank" rel="noopener noreferrer">Eyes Caller</a></h3>
-          <p>A gentle macOS break reminder built around the 20–20–20 rule, with a quiet garden scene that invites you to look away from the screen.</p>
-        </li>
+        {{toys}}
       </ul>
     </section>
   </main>
@@ -185,7 +174,7 @@
       <h2 id="wechat-title">Connect on WeChat</h2>
       <button class="wechat-close" type="button" aria-label="Close WeChat QR code" autofocus>×</button>
     </div>
-    <img src="./imgs/wechat.jpeg" alt="Xiuyu Wu’s WeChat QR code. Scan with WeChat to add me." width="888" height="1191" loading="lazy">
+    <img src="./imgs/{{wechat}}" alt="{{name}}’s WeChat QR code. Scan with WeChat to add me." width="888" height="1191" loading="lazy">
   </dialog>
     <figure class="alien-landscape" id="planet" data-visible="false" aria-label="A day on a small alien planet, following Beijing time">
       <svg class="planet-scene" viewBox="0 0 1000 300" role="img" aria-label="A little world, one day at a time" aria-describedby="planet-description">
@@ -263,7 +252,36 @@
       </div>
     </figure>
   <div class="page footer-container">
-    <footer class="site-footer"><span>© Xiuyu Wu · Academic homepage</span><a href="#about">Back to top ↑</a></footer>
+    <footer class="site-footer">
+      <span class="copyright">© {{name}} <span>· Academic homepage</span></span>
+      <a class="edition-link to-spectrum" href="./spectrum/" aria-label="Switch to the Spectrum homepage">
+        <span>Spectrum</span>
+        <svg class="edition-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+        <svg class="edition-icon" viewBox="0 0 48 34" aria-hidden="true">
+          <defs>
+            <pattern id="mini-screen" width="3" height="3" patternUnits="userSpaceOnUse">
+              <circle cx="1.5" cy="1.5" r=".9" fill="currentColor"/>
+            </pattern>
+            <path id="mini-wave" d="M1 21C18 36 29 -2 47 13"/>
+          </defs>
+          <g class="wave">
+            <path d="M1 20Q13 11 23 6T47 12Q41 6 24 17T1 20" fill="url(#mini-screen)"/>
+            <g stroke="currentColor" opacity=".62" stroke-width=".9">
+              <use href="#mini-wave" y="-6"/><use href="#mini-wave" y="-4"/>
+              <use href="#mini-wave" y="5"/><use href="#mini-wave" y="8"/>
+            </g>
+            <g stroke-width="1.8">
+              <use href="#mini-wave" y="-2.8" stroke="#51e0ff"/>
+              <use href="#mini-wave" y="-1.4" stroke="#2934ff"/>
+              <use href="#mini-wave" stroke="#110e25"/>
+              <use href="#mini-wave" y="1.4" stroke="#fa321b"/>
+              <use href="#mini-wave" y="2.8" stroke="#ffcf22"/>
+            </g>
+          </g>
+        </svg>
+      </a>
+      <a class="back-top" href="#about" aria-label="Back to top"><span>Back to top</span> ↑</a>
+    </footer>
   </div>
 </body>
 </html>

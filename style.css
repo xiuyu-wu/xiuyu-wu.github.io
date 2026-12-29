@@ -163,8 +163,9 @@ p { margin: 0; }
 .plain-list { padding-left: 18px; margin: 0; font-size: 13px; }
 .plain-list li { padding-left: 2px; margin-bottom: 8px; }
 .plain-list strong { font-weight: 500; }
-.site-footer { border-top: 1px solid var(--border); margin-top: 54px; padding: 19px 0 30px; display: flex; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
-.site-footer a { color: var(--muted); }
+.site-footer { border-top: 1px solid var(--border); padding: 6px 0 17px; font-size: 11px; color: var(--muted); }
+.site-footer .back-top { color: var(--muted); }
+.site-footer .back-top:hover { color: var(--accent); }
 .cosmic-sun { position: fixed; top: 0; right: 0; width: var(--sun-size); height: var(--sun-size); overflow: hidden; border: 0; padding: 0; background: transparent; cursor: pointer; z-index: 10; border-bottom-left-radius: 100%; -webkit-tap-highlight-color: transparent; }
 .cosmic-sun svg { position: absolute; top: -125%; right: -125%; display: block; width: 250%; height: 250%; pointer-events: none; }
 .cosmic-sun:focus-visible { outline-offset: -6px; }
@@ -190,7 +191,6 @@ html[data-theme="dark"] .celestial-ring { stroke: #645779; }
 .alien-landscape { grid-column: 1 / -1; position: relative; margin: 56px 0 0; overflow: hidden; }
 .planet-scene { display: block; width: 100%; height: auto; }
 .footer-container { padding-top: 0; }
-.footer-container .site-footer { margin-top: 0; }
 /* Reveal dynamic artwork only after its scale, position and pose are ready. */
 .alien-landscape:not([data-ready="true"]) :is(.daily-world, .astronaut-walker, .space-dog) { display: none; }
 .alien-landscape[data-visible="false"] svg * { animation-play-state: paused; }
